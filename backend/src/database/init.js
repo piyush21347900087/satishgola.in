@@ -16,12 +16,14 @@ async function initDatabase() {
   const user = process.env.DB_USER || 'root';
   const password = process.env.DB_PASSWORD || '';
   const dbName = process.env.DB_NAME || 'creative_editor_academy';
+  const useSsl = process.env.DB_SSL === 'true';
 
   const connection = await mysql.createConnection({
     host,
     port,
     user,
     password,
+    ssl: useSsl ? { rejectUnauthorized: false } : undefined,
     multipleStatements: true,
   });
 
@@ -31,8 +33,17 @@ async function initDatabase() {
     if (dbName !== 'creative_editor_academy') {
       schemaSql = schemaSql.replace(/creative_editor_academy/g, dbName);
     }
-    await connection.query(schemaSql);
-    await connection.changeUser({ database: dbName });
+    try {
+      await connection.query(schemaSql);
+      await connection.changeUser({ database: dbName });
+    } catch (dbCreateErr) {
+      // Some managed MySQL hosts restrict CREATE DATABASE and provide a pre-created database
+      await connection.changeUser({ database: dbName });
+      const statementsOnly = schemaSql
+        .replace(/CREATE DATABASE IF NOT EXISTS[^;]+;/gi, '')
+        .replace(/USE\s+[^;]+;/gi, '');
+      await connection.query(statementsOnly);
+    }
 
     // 1. Seed Roles
     const roles = [

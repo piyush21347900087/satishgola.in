@@ -12,6 +12,7 @@ const env = {
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'creative_editor_academy',
+    ssl: process.env.DB_SSL === 'true',
   },
   jwtSecret: process.env.JWT_SECRET || 'dev_insecure_change_me_in_production_secret_key_64',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
