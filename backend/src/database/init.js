@@ -3,6 +3,7 @@ const path = require('path');
 const mysql = require('mysql2/promise');
 const bcrypt = require('bcryptjs');
 require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
+const { pool, isPostgres } = require('../config/db');
 
 const slugify = (text) =>
   text
@@ -11,24 +12,33 @@ const slugify = (text) =>
     .replace(/(^-|-$)/g, '');
 
 async function initDatabase() {
-  const host = process.env.DB_HOST || '127.0.0.1';
-  const port = Number(process.env.DB_PORT || 3306);
-  const user = process.env.DB_USER || 'root';
-  const password = process.env.DB_PASSWORD || '';
-  const dbName = process.env.DB_NAME || 'creative_editor_academy';
-  const useSsl = process.env.DB_SSL === 'true';
+  let connection;
+  let closeConnection = async () => {};
 
-  const connection = await mysql.createConnection({
-    host,
-    port,
-    user,
-    password,
-    ssl: useSsl ? { rejectUnauthorized: false } : undefined,
-    multipleStatements: true,
-  });
+  if (isPostgres) {
+    console.log('Executing schema.pg.sql on PostgreSQL...');
+    const pgSchema = fs.readFileSync(path.join(__dirname, 'schema.pg.sql'), 'utf8');
+    await pool.rawPgQuery(pgSchema);
+    connection = pool;
+  } else {
+    const host = process.env.DB_HOST || '127.0.0.1';
+    const port = Number(process.env.DB_PORT || 3306);
+    const user = process.env.DB_USER || 'root';
+    const password = process.env.DB_PASSWORD || '';
+    const dbName = process.env.DB_NAME || 'creative_editor_academy';
+    const useSsl = process.env.DB_SSL === 'true';
 
-  try {
-    console.log('Executing schema.sql...');
+    connection = await mysql.createConnection({
+      host,
+      port,
+      user,
+      password,
+      ssl: useSsl ? { rejectUnauthorized: false } : undefined,
+      multipleStatements: true,
+    });
+    closeConnection = () => connection.end();
+
+    console.log('Executing schema.sql on MySQL...');
     let schemaSql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
     if (dbName !== 'creative_editor_academy') {
       schemaSql = schemaSql.replace(/creative_editor_academy/g, dbName);
@@ -37,13 +47,15 @@ async function initDatabase() {
       await connection.query(schemaSql);
       await connection.changeUser({ database: dbName });
     } catch (dbCreateErr) {
-      // Some managed MySQL hosts restrict CREATE DATABASE and provide a pre-created database
       await connection.changeUser({ database: dbName });
       const statementsOnly = schemaSql
         .replace(/CREATE DATABASE IF NOT EXISTS[^;]+;/gi, '')
         .replace(/USE\s+[^;]+;/gi, '');
       await connection.query(statementsOnly);
     }
+  }
+
+  try {
 
     // 1. Seed Roles
     const roles = [
@@ -537,15 +549,17 @@ async function initDatabase() {
 
     console.log('Database initialized and seeded successfully.');
   } finally {
-    await connection.end();
+    await closeConnection();
   }
 }
 
 if (require.main === module) {
-  initDatabase().catch((err) => {
-    console.error('Database initialization failed:', err);
-    process.exit(1);
-  });
+  initDatabase()
+    .then(() => process.exit(0))
+    .catch((err) => {
+      console.error('Database initialization failed:', err);
+      process.exit(1);
+    });
 }
 
 module.exports = { initDatabase };

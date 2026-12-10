@@ -12,6 +12,7 @@ const {
 const { toCsv, slugify, extractVideoEmbed } = require('../src/utils/csvExport');
 const { generateCertificatePdfBuffer, generateReceiptPdfBuffer } = require('../src/utils/pdfGenerator');
 const { verifyPaymentSignature } = require('../src/config/razorpay');
+const { translateMySqlToPg } = require('../src/utils/sqlCompat');
 const env = require('../src/config/env');
 
 test('ID generators produce expected formats', () => {
@@ -53,6 +54,23 @@ test('Razorpay HMAC-SHA256 signature verification validates accurately', () => {
   assert.equal(verifyPaymentSignature({ orderId, paymentId, signature: validSig }), true);
   assert.equal(verifyPaymentSignature({ orderId, paymentId, signature: '0'.repeat(validSig.length) }), false);
   env.razorpay.keySecret = origSecret;
+});
+
+test('SQL compatibility translator converts MySQL queries cleanly to PostgreSQL', () => {
+  const upsertSql = translateMySqlToPg(
+    `INSERT INTO website_settings (setting_key, setting_value, updated_by)
+     VALUES (?, ?, ?)
+     ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), updated_by = VALUES(updated_by)`
+  );
+  assert.match(upsertSql, /ON CONFLICT \(setting_key\) DO UPDATE SET setting_value = EXCLUDED\.setting_value/);
+  assert.match(upsertSql, /\$1, \$2, \$3/);
+
+  const ignoreSql = translateMySqlToPg('INSERT IGNORE INTO roles (name, description) VALUES (?, ?)');
+  assert.match(ignoreSql, /^INSERT INTO roles .* ON CONFLICT DO NOTHING$/);
+
+  const aggSql = translateMySqlToPg("SELECT GROUP_CONCAT(u.full_name SEPARATOR ', ') FROM users u WHERE u.email LIKE ?");
+  assert.match(aggSql, /STRING_AGG\(u\.full_name, ', '\)/);
+  assert.match(aggSql, /ILIKE \$1/);
 });
 
 test('PDF certificate and receipt generators produce valid PDF buffers', async () => {

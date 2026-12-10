@@ -166,10 +166,10 @@ router.post('/learn/:courseId/lessons/:lessonId/progress', async (req, res, next
         `INSERT INTO lesson_progress (enrollment_id, lesson_id, student_id, is_completed, watched_seconds, last_position_seconds, completed_at)
          VALUES (?, ?, ?, ?, ?, ?, ?)
          ON DUPLICATE KEY UPDATE
-           is_completed = GREATEST(is_completed, VALUES(is_completed)),
-           watched_seconds = GREATEST(watched_seconds, VALUES(watched_seconds)),
+           is_completed = GREATEST(lesson_progress.is_completed, VALUES(is_completed)),
+           watched_seconds = GREATEST(lesson_progress.watched_seconds, VALUES(watched_seconds)),
            last_position_seconds = VALUES(last_position_seconds),
-           completed_at = COALESCE(completed_at, VALUES(completed_at))`,
+           completed_at = COALESCE(lesson_progress.completed_at, VALUES(completed_at))`,
         [
           enrollment.id,
           lessonId,

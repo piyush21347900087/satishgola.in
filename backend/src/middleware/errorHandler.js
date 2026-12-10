@@ -6,6 +6,8 @@ const DB_CONN_ERROR_CODES = new Set([
   'ER_ACCESS_DENIED_ERROR',
   'ER_BAD_DB_ERROR',
   'PROTOCOL_CONNECTION_LOST',
+  '28P01',
+  '3D000',
 ]);
 
 function errorHandler(err, req, res, _next) {
@@ -14,11 +16,11 @@ function errorHandler(err, req, res, _next) {
   if (DB_CONN_ERROR_CODES.has(err.code)) {
     return res.status(503).json({
       error:
-        'Database is not connected on this server yet. Set DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME (and DB_SSL=true for cloud MySQL) in Render Environment Variables.',
+        'Database is not connected on this server yet. Please configure your Render database environment variables.',
       code: err.code,
     });
   }
-  if (err.code === 'ER_DUP_ENTRY') {
+  if (err.code === 'ER_DUP_ENTRY' || err.code === '23505') {
     return res.status(409).json({ error: 'Duplicate record already exists' });
   }
   if (err.name === 'MulterError') {
