@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { SiteSettingsProvider } from './context/SiteSettingsContext';
 import { ProtectedRoute } from './components/ui/ProtectedRoute';
+import { adminPath } from './lib/adminConfig';
 
 import { HomePage } from './pages/public/HomePage';
 import { PortfolioPage } from './pages/public/PortfolioPage';
@@ -66,13 +67,17 @@ import {
 } from './pages/student/StudentPages';
 
 export default function App() {
+  const isAdminSubdomain =
+    typeof window !== 'undefined' && window.location.hostname.toLowerCase().startsWith('admin.');
+  const adminLoginRoute = adminPath('/login');
+
   return (
     <BrowserRouter>
       <SiteSettingsProvider>
         <AuthProvider>
           <Routes>
-            {/* PUBLIC WEBSITE */}
-            <Route path="/" element={<HomePage />} />
+            {/* PUBLIC WEBSITE (or Executive Admin when accessed via admin.* subdomain) */}
+            <Route path="/" element={isAdminSubdomain ? <AuthPortalPage portalRole="super_admin" /> : <HomePage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/portfolio" element={<PortfolioPage />} />
             <Route path="/videos" element={<PortfolioPage />} />
@@ -92,116 +97,119 @@ export default function App() {
             <Route path="/verify-certificate" element={<VerifyCertificatePage />} />
             <Route path="/verify-certificate/:certificateId" element={<VerifyCertificatePage />} />
 
-            {/* SUPER ADMIN PANEL */}
-            <Route path="/admin/login" element={<AuthPortalPage portalRole="super_admin" />} />
+            {/* SUPER ADMIN PANEL (Separate hidden path: /studio-hq/*) */}
+            <Route path="/admin" element={<Navigate to="/" replace />} />
+            <Route path="/admin/*" element={<Navigate to="/" replace />} />
+
+            <Route path={adminPath('/login')} element={<AuthPortalPage portalRole="super_admin" />} />
             <Route
-              path="/admin/dashboard"
+              path={adminPath('/dashboard')}
               element={
-                <ProtectedRoute allowedRoles={['super_admin']} loginPath="/admin/login">
+                <ProtectedRoute allowedRoles={['super_admin']} loginPath={adminLoginRoute}>
                   <AdminDashboardPage />
                 </ProtectedRoute>
               }
             />
             <Route
-              path="/admin/teachers"
+              path={adminPath('/teachers')}
               element={
-                <ProtectedRoute allowedRoles={['super_admin']} loginPath="/admin/login">
+                <ProtectedRoute allowedRoles={['super_admin']} loginPath={adminLoginRoute}>
                   <AdminTeachersPage />
                 </ProtectedRoute>
               }
             />
             <Route
-              path="/admin/teachers/create"
+              path={adminPath('/teachers/create')}
               element={
-                <ProtectedRoute allowedRoles={['super_admin']} loginPath="/admin/login">
+                <ProtectedRoute allowedRoles={['super_admin']} loginPath={adminLoginRoute}>
                   <AdminTeacherCreatePage />
                 </ProtectedRoute>
               }
             />
             <Route
-              path="/admin/teachers/:id"
+              path={adminPath('/teachers/:id')}
               element={
-                <ProtectedRoute allowedRoles={['super_admin']} loginPath="/admin/login">
+                <ProtectedRoute allowedRoles={['super_admin']} loginPath={adminLoginRoute}>
                   <AdminTeacherDetailPage />
                 </ProtectedRoute>
               }
             />
             <Route
-              path="/admin/students"
+              path={adminPath('/students')}
               element={
-                <ProtectedRoute allowedRoles={['super_admin']} loginPath="/admin/login">
+                <ProtectedRoute allowedRoles={['super_admin']} loginPath={adminLoginRoute}>
                   <AdminStudentsPage />
                 </ProtectedRoute>
               }
             />
             <Route
-              path="/admin/courses"
+              path={adminPath('/courses')}
               element={
-                <ProtectedRoute allowedRoles={['super_admin']} loginPath="/admin/login">
+                <ProtectedRoute allowedRoles={['super_admin']} loginPath={adminLoginRoute}>
                   <AdminCoursesPage />
                 </ProtectedRoute>
               }
             />
             <Route
-              path="/admin/portfolio"
+              path={adminPath('/portfolio')}
               element={
-                <ProtectedRoute allowedRoles={['super_admin']} loginPath="/admin/login">
+                <ProtectedRoute allowedRoles={['super_admin']} loginPath={adminLoginRoute}>
                   <AdminPortfolioPage />
                 </ProtectedRoute>
               }
             />
             <Route
-              path="/admin/assignments"
+              path={adminPath('/assignments')}
               element={
-                <ProtectedRoute allowedRoles={['super_admin']} loginPath="/admin/login">
+                <ProtectedRoute allowedRoles={['super_admin']} loginPath={adminLoginRoute}>
                   <AdminAssignmentsPage />
                 </ProtectedRoute>
               }
             />
             <Route
-              path="/admin/enrollments"
+              path={adminPath('/enrollments')}
               element={
-                <ProtectedRoute allowedRoles={['super_admin']} loginPath="/admin/login">
+                <ProtectedRoute allowedRoles={['super_admin']} loginPath={adminLoginRoute}>
                   <AdminEnrollmentsPage />
                 </ProtectedRoute>
               }
             />
             <Route
-              path="/admin/payments"
+              path={adminPath('/payments')}
               element={
-                <ProtectedRoute allowedRoles={['super_admin']} loginPath="/admin/login">
+                <ProtectedRoute allowedRoles={['super_admin']} loginPath={adminLoginRoute}>
                   <AdminPaymentsPage />
                 </ProtectedRoute>
               }
             />
             <Route
-              path="/admin/certificates"
+              path={adminPath('/certificates')}
               element={
-                <ProtectedRoute allowedRoles={['super_admin']} loginPath="/admin/login">
+                <ProtectedRoute allowedRoles={['super_admin']} loginPath={adminLoginRoute}>
                   <AdminCertificatesPage />
                 </ProtectedRoute>
               }
             />
             <Route
-              path="/admin/inquiries"
+              path={adminPath('/inquiries')}
               element={
-                <ProtectedRoute allowedRoles={['super_admin']} loginPath="/admin/login">
+                <ProtectedRoute allowedRoles={['super_admin']} loginPath={adminLoginRoute}>
                   <AdminInquiriesPage />
                 </ProtectedRoute>
               }
             />
             <Route
-              path="/admin/permissions"
+              path={adminPath('/permissions')}
               element={
-                <ProtectedRoute allowedRoles={['super_admin']} loginPath="/admin/login">
+                <ProtectedRoute allowedRoles={['super_admin']} loginPath={adminLoginRoute}>
                   <AdminPermissionsPage />
                 </ProtectedRoute>
               }
             />
             <Route
-              path="/admin/settings"
+              path={adminPath('/settings')}
               element={
-                <ProtectedRoute allowedRoles={['super_admin']} loginPath="/admin/login">
+                <ProtectedRoute allowedRoles={['super_admin']} loginPath={adminLoginRoute}>
                   <AdminSettingsPage />
                 </ProtectedRoute>
               }

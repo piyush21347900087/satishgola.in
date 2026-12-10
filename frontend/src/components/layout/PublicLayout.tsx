@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { Film, Menu, X, MessageCircle, ShieldCheck, GraduationCap, UserCheck, ArrowRight } from 'lucide-react';
+import { Film, Menu, X, MessageCircle, GraduationCap, UserCheck, ArrowRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useSiteSettings } from '../../context/SiteSettingsContext';
+import { adminPath } from '../../lib/adminConfig';
 
 const navLinks = [
   { to: '/', label: 'Home' },
@@ -22,7 +23,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
 
   const dashboardRoute =
     user?.role === 'super_admin'
-      ? '/admin/dashboard'
+      ? adminPath('/dashboard')
       : user?.role === 'teacher'
       ? '/teacher/dashboard'
       : '/student/dashboard';
@@ -183,11 +184,6 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
               <li>
                 <Link to="/teacher/login" className="hover:text-purple-400 inline-flex items-center gap-2">
                   <UserCheck className="w-4 h-4 text-purple-400" /> Teacher Portal (Teacher ID)
-                </Link>
-              </li>
-              <li>
-                <Link to="/admin/login" className="hover:text-purple-400 inline-flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-purple-400" /> Super Admin Panel
                 </Link>
               </li>
               <li><Link to="/faq" className="hover:text-purple-400">FAQ</Link></li>

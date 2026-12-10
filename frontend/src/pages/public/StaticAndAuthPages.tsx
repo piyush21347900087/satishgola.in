@@ -16,6 +16,7 @@ import { PublicLayout } from '../../components/layout/PublicLayout';
 import { TestimonialItem, UserRole } from '../../types';
 import { useSiteSettings } from '../../context/SiteSettingsContext';
 import { useAuth } from '../../context/AuthContext';
+import { adminPath } from '../../lib/adminConfig';
 
 export const AboutPage: React.FC = () => {
   const { settings } = useSiteSettings();
@@ -263,7 +264,7 @@ export const AuthPortalPage: React.FC<{ portalRole?: UserRole }> = ({ portalRole
       if (redirect) {
         navigate(redirect);
       } else if (user.role === 'super_admin') {
-        navigate('/admin/dashboard');
+        navigate(adminPath('/dashboard'));
       } else if (user.role === 'teacher') {
         navigate('/teacher/dashboard');
       } else {
@@ -311,111 +312,147 @@ export const AuthPortalPage: React.FC<{ portalRole?: UserRole }> = ({ portalRole
     }
   };
 
-  return (
-    <PublicLayout>
-      <div className="max-w-md mx-auto px-4 py-16">
-        <div className="luxury-card p-8 border-purple-500/25 shadow-glow">
-          <div className="w-12 h-12 rounded-2xl bg-purple-600/20 border border-purple-500/30 flex items-center justify-center mb-4">
+  const cardContent = (
+    <div className="luxury-card p-8 border-purple-500/30 shadow-glow relative overflow-hidden">
+      <div className="absolute -top-24 -right-24 w-48 h-48 bg-purple-600/20 blur-3xl rounded-full pointer-events-none" />
+      <div className="relative">
+        <div className="flex items-center justify-between mb-5">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-600/30 to-violet-900/40 border border-purple-500/40 flex items-center justify-center shadow-glow">
             {meta.icon}
           </div>
-          <h1 className="text-2xl font-display font-bold text-white">{meta.title}</h1>
-          <p className="text-xs text-zinc-400 mt-1.5">{meta.subtitle}</p>
-
-          {error && (
-            <div className="mt-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
-              {error}
-            </div>
-          )}
-          {statusMsg && (
-            <div className="mt-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs">
-              {statusMsg}
-            </div>
-          )}
-
-          {resetToken ? (
-            <form onSubmit={handleReset} className="mt-6 space-y-4">
-              <div>
-                <label className="block text-xs text-zinc-400 mb-1.5">New Password</label>
-                <input
-                  required
-                  type="password"
-                  minLength={8}
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  className="input-dark"
-                />
-              </div>
-              <button type="submit" disabled={busy} className="btn-primary w-full py-3">
-                Reset Password
-              </button>
-            </form>
-          ) : forgotMode ? (
-            <form onSubmit={handleForgot} className="mt-6 space-y-4">
-              <div>
-                <label className="block text-xs text-zinc-400 mb-1.5">Email or Teacher / Student ID</label>
-                <input
-                  required
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  className="input-dark"
-                  placeholder={meta.placeholder}
-                />
-              </div>
-              <button type="submit" disabled={busy} className="btn-primary w-full py-3">
-                Send Reset Instructions
-              </button>
-              <button type="button" onClick={() => setForgotMode(false)} className="text-xs text-purple-400 w-full text-center">
-                Back to Sign In
-              </button>
-            </form>
-          ) : (
-            <form onSubmit={handleLogin} className="mt-6 space-y-4">
-              <div>
-                <label className="block text-xs text-zinc-400 mb-1.5">Account Identifier</label>
-                <input
-                  required
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  className="input-dark"
-                  placeholder={meta.placeholder}
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-zinc-400 mb-1.5">Password</label>
-                <input
-                  required
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="input-dark"
-                  placeholder="••••••••"
-                />
-              </div>
-              <button type="submit" disabled={busy} className="btn-primary w-full py-3">
-                {busy ? 'Signing In...' : 'Sign In'}
-              </button>
-              <div className="flex items-center justify-between text-xs pt-2">
-                <button type="button" onClick={() => setForgotMode(true)} className="text-purple-400 hover:text-purple-300">
-                  Forgot password?
-                </button>
-                {(!portalRole || portalRole === 'student') && (
-                  <Link to="/student/register" className="text-zinc-300 hover:text-white">
-                    New student? Register
-                  </Link>
-                )}
-              </div>
-            </form>
-          )}
-
-          {!portalRole && (
-            <div className="mt-6 pt-5 border-t border-white/10 grid grid-cols-3 gap-2 text-center text-[11px]">
-              <Link to="/student/login" className="p-2 rounded-lg bg-white/5 hover:bg-purple-600/20 text-zinc-300">Student</Link>
-              <Link to="/teacher/login" className="p-2 rounded-lg bg-white/5 hover:bg-purple-600/20 text-zinc-300">Teacher</Link>
-              <Link to="/admin/login" className="p-2 rounded-lg bg-white/5 hover:bg-purple-600/20 text-zinc-300">Admin</Link>
-            </div>
+          {portalRole === 'super_admin' && (
+            <span className="px-3 py-1 rounded-full bg-purple-600/15 border border-purple-500/30 text-[10px] font-semibold uppercase tracking-[0.2em] text-purple-300">
+              Executive Studio HQ
+            </span>
           )}
         </div>
+        <h1 className="text-2xl font-display font-bold text-white">{meta.title}</h1>
+        <p className="text-xs text-zinc-400 mt-1.5">{meta.subtitle}</p>
+
+        {error && (
+          <div className="mt-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+            {error}
+          </div>
+        )}
+        {statusMsg && (
+          <div className="mt-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs">
+            {statusMsg}
+          </div>
+        )}
+
+        {resetToken ? (
+          <form onSubmit={handleReset} className="mt-6 space-y-4">
+            <div>
+              <label className="block text-xs text-zinc-400 mb-1.5">New Password</label>
+              <input
+                required
+                type="password"
+                minLength={8}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className="input-dark"
+              />
+            </div>
+            <button type="submit" disabled={busy} className="btn-primary w-full py-3">
+              Reset Password
+            </button>
+          </form>
+        ) : forgotMode ? (
+          <form onSubmit={handleForgot} className="mt-6 space-y-4">
+            <div>
+              <label className="block text-xs text-zinc-400 mb-1.5">Email or Teacher / Student ID</label>
+              <input
+                required
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                className="input-dark"
+                placeholder={meta.placeholder}
+              />
+            </div>
+            <button type="submit" disabled={busy} className="btn-primary w-full py-3">
+              Send Reset Instructions
+            </button>
+            <button type="button" onClick={() => setForgotMode(false)} className="text-xs text-purple-400 w-full text-center">
+              Back to Sign In
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={handleLogin} className="mt-6 space-y-4">
+            <div>
+              <label className="block text-xs text-zinc-400 mb-1.5">Account Identifier</label>
+              <input
+                required
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                className="input-dark"
+                placeholder={meta.placeholder}
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-zinc-400 mb-1.5">Password</label>
+              <input
+                required
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="input-dark"
+                placeholder="••••••••"
+              />
+            </div>
+            <button type="submit" disabled={busy} className="btn-primary w-full py-3">
+              {busy ? 'Signing In...' : portalRole === 'super_admin' ? 'Enter Executive Console' : 'Sign In'}
+            </button>
+            <div className="flex items-center justify-between text-xs pt-2">
+              <button type="button" onClick={() => setForgotMode(true)} className="text-purple-400 hover:text-purple-300">
+                Forgot password?
+              </button>
+              {(!portalRole || portalRole === 'student') && (
+                <Link to="/student/register" className="text-zinc-300 hover:text-white">
+                  New student? Register
+                </Link>
+              )}
+            </div>
+          </form>
+        )}
+
+        {!portalRole && (
+          <div className="mt-6 pt-5 border-t border-white/10 grid grid-cols-2 gap-2 text-center text-[11px]">
+            <Link to="/student/login" className="p-2.5 rounded-xl bg-white/5 hover:bg-purple-600/20 text-zinc-300">Student Portal</Link>
+            <Link to="/teacher/login" className="p-2.5 rounded-xl bg-white/5 hover:bg-purple-600/20 text-zinc-300">Teacher Portal</Link>
+          </div>
+        )}
       </div>
+    </div>
+  );
+
+  if (portalRole === 'super_admin') {
+    return (
+      <div className="min-h-screen bg-[#07070b] text-zinc-100 relative flex flex-col items-center justify-center p-4 overflow-hidden">
+        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[420px] bg-purple-600/20 blur-[150px] rounded-full pointer-events-none" />
+        <div className="relative w-full max-w-md space-y-6">
+          <div className="flex items-center justify-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-violet-800 flex items-center justify-center shadow-glow">
+              <Film className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <p className="font-display font-bold text-lg text-white leading-none">Creative Editor Academy</p>
+              <p className="text-[10px] uppercase tracking-[0.22em] text-purple-400 mt-1">Private Admin Gateway</p>
+            </div>
+          </div>
+          {cardContent}
+          <div className="text-center">
+            <Link to="/" className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors">
+              ← Return to Public Studio Website
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <PublicLayout>
+      <div className="max-w-md mx-auto px-4 py-16">{cardContent}</div>
     </PublicLayout>
   );
 };

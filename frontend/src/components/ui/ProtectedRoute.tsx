@@ -2,6 +2,7 @@ import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { UserRole } from '../../types';
+import { adminPath } from '../../lib/adminConfig';
 
 interface Props {
   allowedRoles: UserRole[];
@@ -26,7 +27,7 @@ export const ProtectedRoute: React.FC<Props> = ({ allowedRoles, loginPath, child
   }
 
   if (!allowedRoles.includes(user.role)) {
-    if (user.role === 'super_admin') return <Navigate to="/admin/dashboard" replace />;
+    if (user.role === 'super_admin') return <Navigate to={adminPath('/dashboard')} replace />;
     if (user.role === 'teacher') return <Navigate to="/teacher/dashboard" replace />;
     return <Navigate to="/student/dashboard" replace />;
   }

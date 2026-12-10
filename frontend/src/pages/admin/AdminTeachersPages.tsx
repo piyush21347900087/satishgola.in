@@ -14,6 +14,7 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { apiRequest, uploadFile } from '../../lib/api';
+import { adminPath } from '../../lib/adminConfig';
 import { CourseItem, TeacherSummary } from '../../types';
 import { AdminShell } from './AdminShell';
 
@@ -67,7 +68,7 @@ export const AdminTeachersPage: React.FC = () => {
           <a href="/api/admin/teachers/export/csv" className="btn-secondary">
             <Download className="w-4 h-4" /> Export CSV
           </a>
-          <Link to="/admin/teachers/create" className="btn-primary">
+          <Link to={adminPath('/teachers/create')} className="btn-primary">
             <Plus className="w-4 h-4" /> Create Teacher Account
           </Link>
         </div>
@@ -135,7 +136,7 @@ export const AdminTeachersPage: React.FC = () => {
                     </span>
                   </td>
                   <td className="px-5 py-4 text-right space-x-2">
-                    <Link to={`/admin/teachers/${t.id}`} className="btn-secondary py-1.5 px-3 text-xs">
+                    <Link to={adminPath(`/teachers/${t.id}`)} className="btn-secondary py-1.5 px-3 text-xs">
                       <Eye className="w-3.5 h-3.5" /> Manage
                     </Link>
                     <button
@@ -242,7 +243,7 @@ export const AdminTeacherCreatePage: React.FC = () => {
 
   return (
     <AdminShell>
-      <Link to="/admin/teachers" className="inline-flex items-center gap-2 text-xs text-zinc-400 hover:text-white mb-4">
+      <Link to={adminPath('/teachers')} className="inline-flex items-center gap-2 text-xs text-zinc-400 hover:text-white mb-4">
         <ArrowLeft className="w-4 h-4" /> Back to Teachers
       </Link>
       <h1 className="text-2xl font-display font-bold text-white mb-6">Create New Teacher & Generate Teacher ID</h1>
@@ -271,7 +272,7 @@ export const AdminTeacherCreatePage: React.FC = () => {
               {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               {copied ? 'Copied Credentials' : 'Copy Credentials'}
             </button>
-            <button onClick={() => navigate(`/admin/teachers/${createdCreds.id}`)} className="btn-secondary">
+            <button onClick={() => navigate(adminPath(`/teachers/${createdCreds.id}`))} className="btn-secondary">
               Open Teacher Profile
             </button>
           </div>
@@ -550,7 +551,7 @@ export const AdminTeacherDetailPage: React.FC = () => {
 
   return (
     <AdminShell>
-      <Link to="/admin/teachers" className="inline-flex items-center gap-2 text-xs text-zinc-400 hover:text-white mb-4">
+      <Link to={adminPath('/teachers')} className="inline-flex items-center gap-2 text-xs text-zinc-400 hover:text-white mb-4">
         <ArrowLeft className="w-4 h-4" /> Back to Teachers
       </Link>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
