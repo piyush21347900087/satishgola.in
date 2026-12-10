@@ -313,15 +313,15 @@ export const AuthPortalPage: React.FC<{ portalRole?: UserRole }> = ({ portalRole
   };
 
   const cardContent = (
-    <div className="luxury-card p-8 border-purple-500/30 shadow-glow relative overflow-hidden">
-      <div className="absolute -top-24 -right-24 w-48 h-48 bg-purple-600/20 blur-3xl rounded-full pointer-events-none" />
+    <div className="luxury-card p-8 border-[#1137F8]/35 shadow-glow relative overflow-hidden">
+      <div className="absolute -top-24 -right-24 w-48 h-48 bg-[#1137F8]/25 blur-3xl rounded-full pointer-events-none" />
       <div className="relative">
         <div className="flex items-center justify-between mb-5">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-600/30 to-violet-900/40 border border-purple-500/40 flex items-center justify-center shadow-glow">
+          <div className="w-12 h-12 rounded-2xl bg-[#1137F8]/20 border border-[#4B6BF8]/40 flex items-center justify-center shadow-glow text-[#4B6BF8]">
             {meta.icon}
           </div>
           {portalRole === 'super_admin' && (
-            <span className="px-3 py-1 rounded-full bg-purple-600/15 border border-purple-500/30 text-[10px] font-semibold uppercase tracking-[0.2em] text-purple-300">
+            <span className="px-3 py-1 rounded-full bg-[#1137F8]/20 border border-[#4B6BF8]/40 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#DCE6FF]">
               Executive Studio HQ
             </span>
           )}
@@ -427,21 +427,20 @@ export const AuthPortalPage: React.FC<{ portalRole?: UserRole }> = ({ portalRole
 
   if (portalRole === 'super_admin') {
     return (
-      <div className="min-h-screen bg-[#07070b] text-zinc-100 relative flex flex-col items-center justify-center p-4 overflow-hidden">
-        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[420px] bg-purple-600/20 blur-[150px] rounded-full pointer-events-none" />
+      <div className="min-h-screen bg-[#020512] text-white relative flex flex-col items-center justify-center p-4 overflow-hidden">
+        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[720px] h-[440px] bg-[#1137F8]/20 blur-[160px] rounded-full pointer-events-none" />
         <div className="relative w-full max-w-md space-y-6">
-          <div className="flex items-center justify-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-violet-800 flex items-center justify-center shadow-glow">
-              <Film className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <p className="font-display font-bold text-lg text-white leading-none">Creative Editor Academy</p>
-              <p className="text-[10px] uppercase tracking-[0.22em] text-purple-400 mt-1">Private Admin Gateway</p>
-            </div>
+          <div className="text-center">
+            <span className="font-display text-4xl text-white tracking-tight block">
+              Creative <span className="italic text-[#4B6BF8]">Editor.</span>
+            </span>
+            <p className="text-[10px] uppercase tracking-[0.24em] text-[#DCE6FF]/70 mt-1.5">
+              Private Executive Gateway
+            </p>
           </div>
           {cardContent}
           <div className="text-center">
-            <Link to="/" className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors">
+            <Link to="/" className="text-xs text-[#8C94A8] hover:text-white transition-colors">
               ← Return to Public Studio Website
             </Link>
           </div>

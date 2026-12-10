@@ -32,23 +32,23 @@ export const AdminDashboardPage: React.FC = () => {
 
   return (
     <AdminShell>
-      {/* Cinematic Executive Hero Banner matching Public Website */}
+      {/* Editorial Executive Hero Banner matching Podcast Agency Design */}
       <motion.div
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-3xl border border-purple-500/25 bg-gradient-to-br from-[#140e24] via-[#0d0d15] to-[#09090e] p-6 sm:p-8 mb-8 shadow-glow"
+        className="relative overflow-hidden rounded-3xl border border-[#1137F8]/35 bg-gradient-to-br from-[#07113B] via-[#050B2E] to-[#020512] p-6 sm:p-8 mb-8 shadow-glow"
       >
-        <div className="absolute -right-20 -top-20 w-72 h-72 bg-purple-600/20 blur-[100px] rounded-full pointer-events-none" />
+        <div className="absolute -right-20 -top-20 w-72 h-72 bg-[#1137F8]/25 blur-[110px] rounded-full pointer-events-none" />
         <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div>
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-600/20 border border-purple-500/30 text-[11px] font-semibold uppercase tracking-[0.18em] text-purple-300">
-              <Sparkles className="w-3.5 h-3.5" /> Executive Control Center
+            <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#1137F8]/20 border border-[#4B6BF8]/40 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#DCE6FF]">
+              <Sparkles className="w-3.5 h-3.5 text-[#4B6BF8]" /> Executive Studio Control
             </span>
-            <h1 className="text-2xl sm:text-4xl font-display font-extrabold text-white mt-3 tracking-tight">
-              Studio & Academy Command Overview
+            <h1 className="text-3xl sm:text-5xl font-display text-white mt-3 tracking-tight leading-none">
+              Studio &amp; Academy <span className="italic text-[#4B6BF8]">Command</span>
             </h1>
-            <p className="text-sm text-zinc-300 mt-2 max-w-2xl">
-              Manage Teacher IDs, granular instructor permissions, courses, video portfolio reels, Razorpay revenue, and website branding in real time.
+            <p className="text-sm text-[#DCE6FF]/75 mt-3 max-w-2xl">
+              Manage Teacher IDs, granular instructor permissions, courses, portfolio showreels, Razorpay revenue, and website settings in real time.
             </p>
           </div>
           <div className="flex flex-wrap gap-3 shrink-0">
@@ -59,7 +59,7 @@ export const AdminDashboardPage: React.FC = () => {
               Manage Courses
             </Link>
             <Link to={adminPath('/settings')} className="btn-secondary px-4 py-3">
-              <Settings className="w-4 h-4 text-purple-400" /> Site Settings
+              <Settings className="w-4 h-4 text-[#4B6BF8]" /> Site Settings
             </Link>
           </div>
         </div>
@@ -85,10 +85,10 @@ export const AdminDashboardPage: React.FC = () => {
       {/* Quick Studio Shortcuts */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
         {[
-          { to: adminPath('/teachers'), label: 'Teacher Roster', icon: <UserCheck className="w-4 h-4 text-purple-400" /> },
-          { to: adminPath('/permissions'), label: 'Permission Matrix', icon: <Shield className="w-4 h-4 text-purple-400" /> },
-          { to: adminPath('/portfolio'), label: 'Upload Showreel', icon: <Film className="w-4 h-4 text-purple-400" /> },
-          { to: adminPath('/payments'), label: 'Revenue Ledger', icon: <IndianRupee className="w-4 h-4 text-purple-400" /> },
+          { to: adminPath('/teachers'), label: 'Teacher Roster', icon: <UserCheck className="w-4 h-4 text-[#4B6BF8]" /> },
+          { to: adminPath('/permissions'), label: 'Permission Matrix', icon: <Shield className="w-4 h-4 text-[#4B6BF8]" /> },
+          { to: adminPath('/portfolio'), label: 'Upload Showreel', icon: <Film className="w-4 h-4 text-[#4B6BF8]" /> },
+          { to: adminPath('/payments'), label: 'Revenue Ledger', icon: <IndianRupee className="w-4 h-4 text-[#4B6BF8]" /> },
         ].map((q) => (
           <Link
             key={q.to}
